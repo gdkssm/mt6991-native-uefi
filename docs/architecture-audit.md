@@ -41,7 +41,7 @@ MT6991 `PlatformLib.c` 在 FDT watchdog 节点与地址契约通过检查后停�
 
 ## 建议的下一步
 
-在本仓库中先定义最小原生启动闭环及其接口：可复现构建输入、EFI application 的启动/返回标记、设备树和 memory map 验收，以及不写设备的 host-side CI。只有架构与实现来源明确后，才新增 firmware source；不得将旧项目代码、UniXNU、payload 或构建链作为依赖。
+在本仓库中先定义最小原生启动闭环及其接口：可复现构建输入、EFI application 的启动/返回标记、设备树和 memory map 验收，以及不写设备的 host-side CI。只有架构与实现来源明确后，才新增 firmware source。旧 UEFI-Dali 可作为可选参考，但其代码、UniXNU、payload 和构建链均不得成为依赖。
 
 设备验证仍须单独授权；涉及刷写时必须先备份并执行写后回读校验。
 

@@ -15,4 +15,4 @@ This repository starts from architecture documents and evidence. It does not imp
 - Historical device logs are not a substitute for a raw FDT captured from the exact firmware candidate.
 - Do not assume SMP, ACPI, interrupt routing, timer, memory-map, or Linux handoff correctness from a successful firmware build.
 - Do not reboot or flash a device without explicit authorization. Any authorized flash requires backups and readback verification.
-- Do not use or import `localhosts-A/UEFI-Dali`, UniXNU, or their build artifacts. All active code, validation, commits, and CI belong to this repository.
+- `localhosts-A/UEFI-Dali` may be consulted as an optional reference only. This project must not require its source, artifacts, build steps, or availability; active code, validation, commits, and CI belong to this repository. UniXNU is not a project dependency.
