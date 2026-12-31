@@ -50,6 +50,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: edk2-armvirt-aarch64-reference
-          path: Build/ArmVirtQemu-AArch64/DEBUG_GCC/FV/*.fd
+          path: edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/FV/*.fd
           if-no-files-found: error
           retention-days: 7
