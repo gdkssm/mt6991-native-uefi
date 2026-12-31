@@ -46,3 +46,10 @@ jobs:
           build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
+      - name: Upload reference firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edk2-armvirt-aarch64-reference
+          path: edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/FV/*.fd
+          if-no-files-found: error
+          retention-days: 7
