@@ -1,0 +1,22 @@
+name: Native UEFI validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check Python syntax
+        run: python -m py_compile tools/audit_fdt.py
+      - name: Check FDT audit CLI
+        run: python tools/audit_fdt.py --help
+      - name: Check patch whitespace
+        run: git diff --check

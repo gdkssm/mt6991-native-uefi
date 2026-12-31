@@ -2,37 +2,13 @@
 
 ## 本方案边界
 
-这是当前唯一活动方向：基于独立 UEFI-Dali 项目建设 MT6991 原生平台。旧 UniXNU `LoadImage → StartImage` framebuffer 诊断实验已移至 `archive/legacy-unixnu-diagnostics/`，旧 patch 不再由活动 CI 自动应用。
+这是当前唯一活动方向：在本仓库 `gdkssm/mt6991-native-uefi` 内建设 MT6991 原生平台。本项目不使用或导入 `localhosts-A/UEFI-Dali`、UniXNU 或其构建产物；既有文档中对它们的描述仅是历史审计记录，不构成当前依赖或工作目标。
 
-HelloPayload、SampleDriver、UEFI 菜单/返回，以及 source-built XNU 的若干真机结果，依据 `notes_uefi_dali_research.md` 作为既有基线，不重复实现或重复验证。短期目标是建立 MT6991 SoC/板级能力与 LK handoff 的可追溯硬件契约，随后依据实际缺口逐项补驱动；后续逐步减少对 LK 遗留状态的依赖。
+短期目标是建立 MT6991 SoC/板级能力与 LK handoff 的可追溯硬件契约，随后依据实际缺口逐项补驱动；后续逐步减少对 LK 遗留状态的依赖。验证工作限于本仓库内的源代码、工具和可复现 CI，不依赖旧固件项目。
 
-## 已有实现（本地只读审阅）
+## 当前仓库状态
 
-独立工程：`/tmp/uefi-src/uefi`
-远端：`https://github.com/localhosts-A/UEFI-Dali.git`
-审阅基线：`7fd1759281f285050c860ac996f385a8150a3cf1`
-
-已存在 MT6991 SoC 包：
-
-- `Silicon/MediaTek/MT6991Pkg/MT6991Pkg.dsc.inc`
-- `Silicon/MediaTek/MT6991Pkg/MT6991Pkg.dec`
-- `Silicon/MediaTek/MT6991Pkg/Sec/`
-- `Silicon/MediaTek/MT6991Pkg/Library/PlatformLib/`
-- `Silicon/MediaTek/MT6991Pkg/Library/MemoryMapLib/`
-- `Silicon/MediaTek/MT6991Pkg/Library/RamoopsSerialPortLib/`
-
-已存在 Xiaomi 板级包：
-
-- `Platforms/Xiaomi/daliPkg/dali.dsc`
-- `Platforms/Xiaomi/daliPkg/dali.fdf`
-- `Platforms/Xiaomi/daliPkg/Drivers/PayloadDxe/`
-- `Platforms/Xiaomi/daliPkg/Drivers/DiagnosticBdsDxe/`
-- `Platforms/Xiaomi/daliPkg/Drivers/DisplayDxe/`
-- `Platforms/Xiaomi/daliPkg/Library/KeypadDeviceLib/`
-
-`dali.dsc` 已 include `MT6991Pkg/MT6991Pkg.dsc.inc`，并声明 MT6991 SMBIOS、内存/栈 PCD、平台组件。MT6991 include 当前采用 GIC `0x0C400000` / `0x0C440000`、架构 timer PCD，以及自有 MemoryMapLib、PlatformLib、ramoops serial；这部分参数仍需按设备事实核对，不能因编译通过就视为正确。
-
-`PayloadDxe.c` 从固件 FV 的 RAW section 取出 FAT 镜像，校验长度/BPB/签名，发布只读 Block I/O。`dali.fdf` 把 `$(DALI_PAYLOAD_IMAGE)` 作为 RAW section 放进 FV。`DiagnosticBdsDxe.c` 独立扫描唯一 UniXNU 配置卷、注册启动项、执行诊断 BDS 策略。该设计与“固件内嵌 payload、减少运行时文件系统变量”的新方向吻合，但当前 UniXNU 启动仍最终经过标准 `LoadImage/StartImage`；本计划不把它误称为已绕过旧调用链。
+当前仓库只包含架构审计、硬件契约、证据清单和 FDT host-side 审计工具；尚无 firmware source、UEFI application、payload 或可生成固件的构建系统。这里记录的是实际仓库状态，不把历史外部工程当成本项目实现。
 
 ## 与 Mu-MediaTek 的关系
 
@@ -42,26 +18,26 @@ HelloPayload、SampleDriver、UEFI 菜单/返回，以及 source-built XNU 的�
 
 ### 阶段 A：架构基线与安全审计（第一步）
 
-1. 固定独立 UEFI-Dali 基线、submodule revision、dirty 状态；不触碰 app 工作树的现有杂项。
-2. 审核 MT6991 SoC/板级分层边界、FDF payload 入口、BDS 注册和启动策略、DaliShim/LK handoff、Display/GOP ownership。
-3. 对照 Mu-MediaTek 找公共层和硬件特定层；输出“已存在/缺失/待实测”表。
-4. 明确 `MT6991Pkg` 中每项地址/中断/拓扑的来源证据，并为无来源项标记 `unverified`。
-5. 只提交文档或测试 harness；不刷机、不重启、不触发设备副作用。
+1. 以本仓库提交和 CI 为唯一活动基线，不引入旧固件树或外部固件子模块。
+2. 审核 MT6991 SoC/板级分层、LK handoff、Display/GOP ownership 与未来 payload 入口边界。
+3. 对照 Mu-MediaTek 只提取可复用的软件包分层方法，不复制其他 SoC 寄存器或 PHY 初始化。
+4. 明确硬件地址、中断、拓扑的来源证据，并为无来源项标记 `unverified`。
+5. 先提交可离线运行的文档、审计工具和 CI；不刷机、不重启、不触发设备副作用。
 
 ### 阶段 B：补齐 MT6991 硬件契约
 
-- 对照最新 UEFI-Dali、Dali DTS、LK handoff 和已有真机日志，给内存、GIC/timer、framebuffer、按键、RGU、UFS/USB/PMIC 逐项标注来源和可信度。
+- 对照可追溯的 Dali DTS、LK handoff 记录和已有只读设备证据，给内存、GIC/timer、framebuffer、按键、RGU、UFS/USB/PMIC 逐项标注来源和可信度。
 - 将已验证能力与未实现外设分开；只对存在明确缺口的 SoC/板级驱动提出改动。
-- 维持当前 payload、BDS 和已通过启动路径作为回归基线，不因新平台化重复造 EFI loader 测试。
-- 后续代码变更在独立 UEFI-Dali worktree 验证；设备写入/重启仍须单独授权。
+- 新增的 payload、BDS 和启动测试必须在本仓库内独立设计与实现，不以旧固件路径作为构建或运行依赖。
+- 设备写入/重启仍须单独授权。
 
 ### 阶段 C：MT6991 平台事实补齐
 
 优先以公开 vendor kernel/DTS、原厂镜像中的 DTB、LK 传入 FDT 和实机只读信息交叉核实：内存、GIC、CPU topology、timer、display/framebuffer、UFS、USB、PMIC/GPIO、ACPI 资源。每项登记来源、偏移/地址、可信度和验证方法。先复用 LK 已初始化硬件，再逐项把初始化迁入 UEFI，避免一次性实现整套 PHY/面板。
 
-### 阶段 D：后续 loader 架构选项（独立决策点）
+### 阶段 D：原生启动器架构决策
 
-在阶段 A/B 的证据基础上，再决定是否要把 UniXNU 改为 firmware built-in EFI module、标准 Boot Manager application、或自定义 PE loader。手动调用 PE entry 不是默认架构：它绕过标准 UEFI ABI/事件语义，风险高，必须先有最小 EFI app 的对照证据和明确入口 ABI。不能仅凭旧链现象就把直接跳入口当修复方案。
+在阶段 A/B 的证据基础上，评估本项目自有的 UEFI application、Boot Manager 与 Linux handoff 设计。遵守标准 UEFI ABI 和事件语义；不调用 UniXNU，不复用其 payload 或 loader。自定义 PE loader 只有在明确 ABI、生命周期和对照测试后才可讨论，不能把绕过标准协议的直接跳入口当默认方案。
 
 ## 第一项可执行工作与风险
 

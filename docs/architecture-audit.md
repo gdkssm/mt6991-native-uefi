@@ -35,16 +35,15 @@ MT6991 `PlatformLib.c` 在 FDT watchdog 节点与地址契约通过检查后停�
 
 ### 还未验收的部分
 
-1. `make_payload.py` 当前内置 `HelloPayload.efi`、`SampleDriver.efi`，但它们被放在 `unixnu.toml` 所用目录下，不能单独证明标准 UEFI application 能由 BDS 从 RAM FAT 启动并返回。
-2. 当前 BDS 将现有 DarwinBoot/UniXNU 作为启动后端；本审计没有改变此行为。新方向应先增加可选独立测试应用入口，不移除或改写现有后端。
-3. GIC/timer、内存、显示等值需形成来源/置信度表：官方 BSP、原厂 DT/FDT、实机只读捕获、当前编译配置、待验证假设分别标记。MT68xx 值只能作为结构参考。
-4. UFS、USB、PMIC 等尚非 RAM payload 最小闭环的前置条件；本阶段不应把它们设为默认启动依赖。
+1. 本仓库目前只有架构、证据文档和 FDT 审计工具，没有 UEFI firmware source 或 EFI application；因此尚不能声称已构建固件、启动 EFI app 或验证返回路径。
+2. GIC/timer、内存、显示等值需形成来源/置信度表：官方 BSP、原厂 DT/FDT、实机只读捕获、未来本仓库实现、待验证假设分别标记。MT68xx 值只能作为软件结构参考。
+3. UFS、USB、PMIC 等尚非未来最小启动闭环的前置条件；本阶段不应把它们设为默认启动依赖。
 
-## 建议的下一步（固定方案，不扩大范围）
+## 建议的下一步
 
-新增一个最小 `UEFI_APPLICATION` 测试程序，输出固定标记和有限的 UEFI 环境摘要后返回 `EFI_SUCCESS`；通过独立 payload policy 选择它，从已存在的只读 RAM FAT 启动。验收应区分：BDS 找到卷/文件、LoadImage 成功、StartImage 进入、应用输出、应用正常返回、BDS 恢复。默认构建和现有 UniXNU 启动路径保持不变。
+在本仓库中先定义最小原生启动闭环及其接口：可复现构建输入、EFI application 的启动/返回标记、设备树和 memory map 验收，以及不写设备的 host-side CI。只有架构与实现来源明确后，才新增 firmware source；不得将旧项目代码、UniXNU、payload 或构建链作为依赖。
 
-先在独立 UEFI-Dali 干净 worktree/分支实施和构建，不碰其当前 OpenSSL 子模块修改，也不刷机。构建产物审计通过后，再由用户决定是否进入设备验证；设备验证前仍需明确刷写授权。
+设备验证仍须单独授权；涉及刷写时必须先备份并执行写后回读校验。
 
 ## 证据文件
 
