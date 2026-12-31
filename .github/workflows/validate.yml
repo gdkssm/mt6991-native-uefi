@@ -43,6 +43,6 @@ jobs:
         working-directory: edk2
         run: |
           . ./edksetup.sh
-          build -a AARCH64 -t GCC5 -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
+          build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
