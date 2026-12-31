@@ -8,7 +8,7 @@
 
 ## 当前仓库状态
 
-当前仓库只包含架构审计、硬件契约、证据清单和 FDT host-side 审计工具；尚无 firmware source、UEFI application、payload 或可生成固件的构建系统。这里记录的是实际仓库状态，不把历史外部工程当成本项目实现。
+当前仓库包含架构审计、硬件契约、证据清单和 FDT host-side 审计工具；尚无 MT6991 firmware source、UEFI application、payload 或可生成目标固件的构建系统。CI 额外构建固定版本的上游 EDK2 ArmVirt/QEMU 参考平台，仅用于验证通用 AArch64 构建工具链，不代表 MT6991 实现或设备启动。
 
 ## 与 Mu-MediaTek 的关系
 

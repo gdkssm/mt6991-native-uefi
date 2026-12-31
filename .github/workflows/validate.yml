@@ -20,3 +20,27 @@ jobs:
         run: python tools/audit_fdt.py --help
       - name: Check patch whitespace
         run: git diff --check
+
+  upstream-edk2-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: 556dcfb466e9f05affeaff881d738807f8156d3c
+          path: edk2
+      - name: Install EDK2 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential uuid-dev iasl nasm python3 python3-pip
+      - name: Initialize required upstream submodules
+        working-directory: edk2
+        run: git submodule update --init
+      - name: Build BaseTools
+        working-directory: edk2
+        run: make -C BaseTools
+      - name: Build upstream AArch64 reference platform
+        working-directory: edk2
+        run: |
+          . ./edksetup.sh
+          build -a AARCH64 -t GCC5 -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
