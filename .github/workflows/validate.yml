@@ -15,7 +15,9 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check Python syntax
-        run: python -m py_compile tools/audit_fdt.py
+        run: python -m py_compile tools/audit_fdt.py tools/test_audit_fdt.py
+      - name: Test FDT header validation
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Check FDT audit CLI
         run: python tools/audit_fdt.py --help
       - name: Check patch whitespace
