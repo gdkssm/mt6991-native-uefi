@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check Python syntax
-        run: python -m py_compile tools/audit_fdt.py tools/test_audit_fdt.py
+        run: python -m py_compile tools/audit_fdt.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py
       - name: Test FDT header validation
         run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Check FDT audit CLI
@@ -75,6 +75,20 @@ jobs:
           assert optional_size >= 70, 'truncated optional header'
           print(f'BootProbe PE32+ ARM64 EFI application: {len(image)} bytes')
           PY
+      - name: Generate BootProbe build manifest
+        env:
+          GCC_AARCH64_PREFIX: aarch64-linux-gnu-
+        run: |
+          cc_version="$(aarch64-linux-gnu-gcc -dumpfullversion -dumpversion)"
+          python tools/build_manifest.py \
+            --image edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi \
+            --output edk2/Build/DaliK80Pkg/BootProbe.build.json \
+            --source-revision "$(git -C native-src rev-parse HEAD)" \
+            --edk2-revision "$(git -C edk2 rev-parse HEAD)" \
+            --dsc Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dsc \
+            --target DEBUG_AARCH64 \
+            --toolchain "GCC $cc_version" \
+            --build-flags "-a AARCH64 -t GCC -p Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dsc -n 2"
       - name: Run BootProbe under QEMU UEFI
         run: |
           mkdir -p /tmp/esp/EFI/BOOT
@@ -95,7 +109,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bootprobe-aarch64-efi-application
-          path: edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi
+          path: |
+            edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi
+            edk2/Build/DaliK80Pkg/BootProbe.build.json
           if-no-files-found: error
           retention-days: 7
       - name: Upload reference firmware artifact
