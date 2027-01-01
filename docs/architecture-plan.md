@@ -10,9 +10,9 @@
 
 当前仓库已有正式 `DaliK80Pkg` DEC/DSC、BootProbe EFI application、FDT header host validator 和可复现 build manifest。固定 EDK2 CI 成功构建应用，并在独立 ArmVirt/QEMU 固件下验证应用入口、FDT configuration table 缺失分支和 UEFI memory map 查询。尚无 MT6991 SEC/PEI/DXE 平台固件、LK handoff entry、设备内存映射、GOP 或可启动目标镜像；QEMU 结果不代表设备适配或启动。
 
-## 与 Mu-MediaTek 的关系
+## 参考仓库边界
 
-继续借用 Mu-MediaTek 的包分层、EDK2 通用协议、ACPI 组织、GOP/驱动集成方法；不复制 MT6895/MT6989 的 SoC 寄存器或 PHY 初始化。`MT6991Pkg` 负责 SoC 公共硬件事实；`daliPkg` 负责 K80 Ultra 板级、面板、PMIC/按键、payload、BDS 与 ACPI 板级资源。
+`MediaTek-WOA/Mu-MediaTek` 仅可作为可选架构参考，不作为代码、构建、子模块或验收依赖；不得照搬其他 SoC 的寄存器和 PHY 初始化。当前实现只在本仓库创建，经本仓库证据确认后逐步加入 MT6991 SoC 与 Dali 板级能力。旧 UEFI-Dali 的 `MT6991Pkg`、`daliPkg`、DaliShim 等内容仅属于历史审计记录，不是本项目代码基线，也不自动迁入。
 
 ## 分阶段推进
 
@@ -41,16 +41,9 @@
 
 ## 第一项可执行工作与风险
 
-阶段 A 的仓库与安全审计、通用 BootProbe 闭环已完成。下一项是 native 项目的设备适配准入审查，而不是默认选择旧镜像：从本项目目标固件候选中确认源码 revision、镜像身份、LK 入口约定及匹配的原始 FDT/启动记录。若候选或记录尚未进入本项目证据集，应先补齐这些输入或明确标注阻塞；证据绑定前不添加板级地址、寄存器初始化或目标内存 map。重点核对：
+阶段 A 的本仓库通用 BootProbe 闭环已完成。设备适配准入目前被候选绑定证据阻塞：本地可审计历史镜像与 FDT，但没有证据把它们绑定到本项目 native 源码、LK 入口约定及同次启动记录。候选到位前不添加板级地址、寄存器初始化或目标内存 map。接下来持续推进本仓库可验证工作：加强入口探针的宿主构建/格式测试，补充候选身份与 handoff 证据清单，审计本仓库实际 EDK2 包和 CI；不依赖外部 UEFI-Dali 源码、工作树状态或构建产物。
 
-- `MT6991Pkg.dsc.inc` 的 GIC/timer/core 参数来源；
-- `PlatformLib` / `MemoryMapLib` 与 LK FDT/启动内存区的吻合；
-- `PayloadDxe` 的 FV 资源生命周期和错误处理；
-- `DiagnosticBdsDxe` 启动项/恢复策略是否会 reset 或 watchdog；
-- `DisplayDxe` 是否对已由 LK 初始化的显示硬件进行了有意接管，是否与 framebuffer ownership 冲突；
-- FDF、payload 生成和最终 FV 中 payload 的哈希/偏移闭环。
-
-主要风险：当前本地 UEFI-Dali 仓库带有子模块 `Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl` 的既存修改，审计和构建不能清理、checkout 或覆盖它；构建过程可能写 Build 产物。提交新方案成果时应使用独立 worktree/分支，并且只提交本任务创建的文件。
+准入时核对本仓库自己实现的 GIC/timer、FDT memory/reserved-memory、入口 ABI、payload 生命周期、恢复策略及镜像哈希；缺少输入的项保持明确阻塞。
 
 ## 安全边界
 

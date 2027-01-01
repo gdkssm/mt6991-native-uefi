@@ -1,18 +1,22 @@
-# MT6991 Native UEFI
+# MT6991 原生 UEFI
 
-Independent research project for a native UEFI architecture on the Xiaomi REDMI K80 Ultra (`dali`, MediaTek MT6991).
+面向 Xiaomi REDMI K80 Ultra（`dali`，MediaTek MT6991）原生 UEFI 架构的独立研究项目。
 
-This repository starts from architecture documents and evidence. It does not import the legacy UEFI-Dali or UniXNU source tree. The goal is to define and validate a clean native firmware-to-Linux boot path, with explicit platform contracts and evidence-backed hardware assumptions.
+本仓库从架构文档和证据出发，不导入旧版 UEFI-Dali 或 UniXNU 源码树。目标是定义并验证一条清晰的原生固件到 Linux 启动路径，明确平台契约，并让硬件假设有证据支撑。
 
-## Documents
+## 文档
 
-- [Architecture plan](docs/architecture-plan.md)
-- [Architecture audit](docs/architecture-audit.md)
-- [Hardware contract and evidence](docs/hardware-contract.md)
+- [架构计划](docs/architecture-plan.md)
+- [架构审计](docs/architecture-audit.md)
+- [硬件契约与证据](docs/hardware-contract.md)
+- [Dali 设备候选证据](docs/device-candidate-dali.md)
+- [历史 FDT 对比审计](docs/fdt-audit-results.md)
+- [原生平台骨架](docs/native-platform-skeleton.md)
+- [离线证据清单](docs/evidence-inventory.md)
 
-## Current constraints
+## 当前限制
 
-- Historical device logs are not a substitute for a raw FDT captured from the exact firmware candidate.
-- Do not assume SMP, ACPI, interrupt routing, timer, memory-map, or Linux handoff correctness from a successful firmware build.
-- Do not reboot or flash a device without explicit authorization. Any authorized flash requires backups and readback verification.
-- `localhosts-A/UEFI-Dali` may be consulted as an optional reference only. This project must not require its source, artifacts, build steps, or availability; active code, validation, commits, and CI belong to this repository. UniXNU is not a project dependency.
+- 历史设备日志不能替代从精确固件候选捕获的原始 FDT。
+- 不得仅凭固件构建成功，就假定 SMP、ACPI、中断路由、timer、内存映射或 Linux handoff 正确。
+- 未经明确授权，不得重启或刷写设备。任何获准的刷写都必须先备份，并在写入后回读校验。
+- `localhosts-A/UEFI-Dali` 仅可作为可选参考。本项目不得依赖其源码、产物、构建步骤或可用性；活动代码、验证、提交和 CI 均属于本仓库。UniXNU 不是本项目依赖。

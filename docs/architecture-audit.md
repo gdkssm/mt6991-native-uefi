@@ -1,37 +1,41 @@
-# MT6991 / Dali 新架构只读审计（2026-12-29）
+# MT6991 / Dali 外部架构历史审计（2026-12-29）
 
 ## 范围
 
-只读审计独立 UEFI-Dali 工程 `/tmp/uefi-src/uefi`，基线 `7fd1759281f285050c860ac996f385a8150a3cf1`，并对照 Mu-MediaTek 与当前 dali DTS。未修改 UEFI-Dali 工程、未刷机、未重启。
+本文保留的是对独立 UEFI-Dali 工程 `/tmp/uefi-src/uefi`、基线 `7fd1759281f285050c860ac996f385a8150a3cf1` 的历史只读审计记录，并非本仓库代码或构建基线。用户已明确本项目只在 `gdkssm/mt6991-native-uefi` 内独立实现，不引入 UEFI-Dali/UniXNU 代码、构建步骤或产物；Mu-MediaTek 仅为可选架构参考。未修改外部工程、未刷机、未重启。
 
-## 审计结论
+## 历史审计结论（非本项目实现）
 
-现有 `MT6991Pkg + daliPkg + DaliShim + FV 内嵌 RAM FAT` 是新架构的正确基线。当前缺口不是缺少新平台骨架，而是尚无独立 EFI 应用的启动/返回验收闭环，也缺少参数证据清单集中记录。
+当时被审计的外部工程包含 `MT6991Pkg + daliPkg + DaliShim + FV 内嵌 RAM FAT`。这只描述外部历史工程，不能作为本仓库 native 架构基线或实现状态。本仓库当前缺少 MT6991 SEC/PEI 设备入口；已有 generic EDK2 package/BootProbe 和 host-only 审计工具，目标设备 handoff ABI 仍未证实。
 
-### 已明确存在的 MT6991 平台配置
+### 外部审计中记录的平台配置
 
-`Silicon/MediaTek/MT6991Pkg/MT6991Pkg.dsc.inc` 显式设置：
+当时检查的外部文件 `Silicon/MediaTek/MT6991Pkg/MT6991Pkg.dsc.inc` 显式设置：
 
 - CoreCount=1、ClusterCount=1（这是当前固件编译配置，不能据此断言完整 CPU 拓扑已支持）；
 - GICD `0x0C400000`、GICR `0x0C440000`；
 - Arm generic timer IRQ：virtual 27、secure 29、physical 30、hyp 26。
 
-因此之前“GIC/timer 可能没有显式配置”的疑点已排除。仍应把这些值的证据来源列入硬件契约文档，并确认多核拓扑对目标 XNU/其他 OS 的影响。
+因此仅能确认该外部历史 DSC 存在这些显式配置；这不能排除本仓库仍缺少目标 GIC/timer 配置，也不能断言硬件拓扑已支持。不得将外部设置直接作为本仓库常量。
 
-MT6991 `MemoryMapLib` 从传入 FDT 建内存地图；PlatformLib 对 FDT、内存窗口和保留内存作检查。DTS 在 app 仓库 `/var/minis/workspace/dali/kernel/dts/mt6991-xiaomi-dali.dts`，其内容标注 16 GiB 设备并包含 Dali reserved memory。该 DTS 是项目侧证据，不等同于 UEFI 当前实机完整 handoff 验证。
+当时被审计的外部 MT6991 `MemoryMapLib` 从传入 FDT 建内存地图，PlatformLib 检查 FDT、内存窗口和保留内存；外部 app 仓库 DTS `/var/minis/workspace/dali/kernel/dts/mt6991-xiaomi-dali.dts` 标注 16 GiB 设备及 reserved memory。这些是历史外部实现观察，不是本仓库源码或当前候选 handoff 验证。
 
 ### 已有 boot 和 payload 闭环
 
-- `BootShim/DaliShim.S` 适配 LK boot-v4 / legacy LZ4 后定位并进入 FD。
-- `dali.fdf` 将 RAW payload FAT 镜像嵌入 FV。
-- `PayloadDxe.c` 通过 `GetSectionFromAnyFv()` 取得 RAW section，并以只读 Block I/O 发布。
-- `DiagnosticBdsDxe.c` 检查 payload FAT 卷、唯一性和配置，并安装 FDT configuration table。
-- `DisplayDxe.c` 依据验证过的 LK scanout/FDT 参数创建 GOP；无有效线性 scanout 时禁用 GOP。
-- `make_payload.py` 生成 `EFI/UniXNU` 目录和 FAT payload，并检查体积；带 XNU 时上限 24 MiB，原因是 48 MiB 曾导致 DXE 连续分配失败。
+- 被审计的外部工程含 `BootShim/DaliShim.S`，这是外部历史实现，不在 native 仓库内。当前设备 stock `boot_a` 的 kernel payload 可观察到 LZ4 frame；独立历史 P0 记录为 LK 接受 gzip shim、在 EL1 执行并驻留约 100 s。LK Linux 日志记录 kernel 入口 `0x80000000` 与 FDT `0x87c80000`/647261 B。它们支持对应 Linux handoff/gzip shim 历史，但不能推出本仓库 native UEFI 的 `x0` FDT ABI、cache/MMU 状态或镜像认证契约。
+- Native 当前有 EDK2 package DSC、应用级 BootProbe（`Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe`）和独立 host 构建的 `EntryProbe.S`。EntryProbe 的 64-byte `EPROBE01` record 保存 `x0-x3`（offset 8-39）、entry SP（40）、CurrentEL（48）及 EL1 下的 SCTLR_EL1（56；其他 EL 为 0），随后 WFE；不调用固件或访问 MMIO。CI host 测试验证其 AArch64 ELF/bin 布局，但它尚未接入 SEC、没有 LK 入口集成，也未在设备运行，因此不证明 handoff ABI。候选 payload、入口地址和 FDT 来源绑定后，才进入 SEC/打包集成；当前不生成可刷写镜像。
+
+以下均是当时被审计的外部工程实现描述，不属于本仓库；其中 UniXNU payload 不是本项目依赖或迁移目标：
+
+- 外部 `dali.fdf` 将 RAW payload FAT 镜像嵌入 FV。
+- 外部 `PayloadDxe.c` 通过 `GetSectionFromAnyFv()` 取得 RAW section，并以只读 Block I/O 发布。
+- 外部 `DiagnosticBdsDxe.c` 检查 payload FAT 卷、唯一性和配置，并安装 FDT configuration table。
+- 外部 `DisplayDxe.c` 依据 LK scanout/FDT 参数创建 GOP；无有效线性 scanout 时禁用 GOP。
+- 外部 `make_payload.py` 生成 `EFI/UniXNU` FAT payload；其历史体积限制不适用于 native 项目。
 
 ### Watchdog / reset 边界
 
-MT6991 `PlatformLib.c` 在 FDT watchdog 节点与地址契约通过检查后停止 LK 继承的 watchdog；代码注释称 RGU 契约来自 MT6991 官方 BSP。`DiagnosticBdsDxe.c` 有基于显式 policy 的 recovery/reset qualification 路径。此行为具有实际硬件影响，后续任何代码改动都应维持现有资格门槛，不应为架构整理改变默认 reset policy。
+被审计外部工程的 `PlatformLib.c` 在检查 FDT watchdog 节点与地址契约后停止 LK watchdog；外部 `DiagnosticBdsDxe.c` 有显式 policy 控制的 recovery/reset qualification。它们不是本仓库实现。任何未来 native watchdog/reset 代码都必须基于本仓库证据设计，并保守保持默认不触发硬件副作用。
 
 ### 还未验收的部分
 
@@ -45,7 +49,9 @@ MT6991 `PlatformLib.c` 在 FDT watchdog 节点与地址契约通过检查后停�
 
 设备验证仍须单独授权；涉及刷写时必须先备份并执行写后回读校验。
 
-## 证据文件
+## 历史审计路径（仅用于来源追溯）
+
+以下路径属于 2026-12-29 外部只读审计记录，不是本仓库文件、子模块或构建依赖：
 
 - `/tmp/uefi-src/uefi/Silicon/MediaTek/MT6991Pkg/MT6991Pkg.dsc.inc`
 - `/tmp/uefi-src/uefi/Silicon/MediaTek/MT6991Pkg/Library/MemoryMapLib/MemoryMapLib.c`
