@@ -50,7 +50,13 @@ jobs:
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.c edk2/NativeBootProbe/
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf edk2/NativeBootProbe/
           cp edk2/ArmVirtPkg/ArmVirtQemu.dsc edk2/NativeBootProbe/BootProbeBuild.dsc
-          printf '\\n[Components.AARCH64]\\n  NativeBootProbe/BootProbe.inf\\n' >> edk2/NativeBootProbe/BootProbeBuild.dsc
+          python - <<'PY'
+          from pathlib import Path
+          path = Path('edk2/NativeBootProbe/BootProbeBuild.dsc')
+          text = path.read_text()
+          text = text.replace('[Components.AARCH64]', '[Components.AARCH64]\n  NativeBootProbe/BootProbe.inf', 1)
+          path.write_text(text)
+          PY
       - name: Build upstream AArch64 reference platform and BootProbe
         working-directory: edk2
         run: |
@@ -64,10 +70,10 @@ jobs:
           python - <<'PY'
           import pathlib
           import struct
-          image = pathlib.Path('edk2/Build/MdeModule/DEBUG_GCC/AARCH64/BootProbe.efi').read_bytes()
+          image = pathlib.Path('edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi').read_bytes()
           assert image[:2] == b'MZ', 'missing DOS header'
           pe_offset = struct.unpack_from('<I', image, 0x3c)[0]
-          assert image[pe_offset:pe_offset + 4] == b'PE\\0\\0', 'missing PE signature'
+          assert image[pe_offset:pe_offset + 4] == b'PE\x00\x00', 'missing PE signature'
           machine, = struct.unpack_from('<H', image, pe_offset + 4)
           optional_size, = struct.unpack_from('<H', image, pe_offset + 20)
           optional = pe_offset + 24
@@ -83,7 +89,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bootprobe-aarch64-efi-application
-          path: edk2/Build/MdeModule/DEBUG_GCC/AARCH64/BootProbe.efi
+          path: edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi
           if-no-files-found: error
           retention-days: 7
       - name: Upload reference firmware artifact
