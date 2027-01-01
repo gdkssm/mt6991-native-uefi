@@ -49,7 +49,8 @@ jobs:
           mkdir -p edk2/NativeBootProbe
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.c edk2/NativeBootProbe/
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf edk2/NativeBootProbe/
-          printf '!include ArmVirtPkg/ArmVirtQemu.dsc\\n\\n[Components.AARCH64]\\n  NativeBootProbe/BootProbe.inf\\n' > edk2/NativeBootProbe/BootProbeBuild.dsc
+          cp edk2/ArmVirtPkg/ArmVirtQemu.dsc edk2/NativeBootProbe/BootProbeBuild.dsc
+          printf '\\n[Components.AARCH64]\\n  NativeBootProbe/BootProbe.inf\\n' >> edk2/NativeBootProbe/BootProbeBuild.dsc
       - name: Build upstream AArch64 reference platform and BootProbe
         working-directory: edk2
         run: |
