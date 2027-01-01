@@ -21,3 +21,6 @@
 
 [Guids]
   gFdtTableGuid
+
+[Depex]
+  TRUE
