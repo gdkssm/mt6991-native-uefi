@@ -4,7 +4,7 @@
 #include <Uefi.h>
 
 #define DALI_PLATFORM_ID_UNKNOWN  0
-#define DALI_PLATFORM_ID_MT6991  1
+#define DALI_PLATFORM_ID_DALI  1
 
 EFI_STATUS
 EFIAPI
