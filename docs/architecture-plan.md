@@ -8,7 +8,7 @@
 
 ## 当前仓库状态
 
-当前仓库已有正式 `DaliK80Pkg` DEC/DSC、BootProbe EFI application、FDT header host validator 和可复现 build manifest。固定 EDK2 CI 成功构建应用，并在独立 ArmVirt/QEMU 固件下验证应用入口、FDT configuration table 缺失分支和 UEFI memory map 查询。尚无 MT6991 SEC/PEI/DXE 平台固件、LK handoff entry、设备内存映射、GOP 或可启动目标镜像；QEMU 结果不代表设备适配或启动。
+当前仓库已有正式 `DaliK80Pkg` DEC/DSC、BootProbe EFI application、FDT header host validator 和可复现 build manifest。固定 EDK2 CI 会构建 package 中的 MT6991 FDT 识别 DXE 和 BootProbe；该 DXE 目前仅检查标准 FDT configuration table 并识别 SoC compatible，尚未在目标设备验证，也不证明 LK handoff 会提供该表。独立 ArmVirt/QEMU 只用于应用入口、缺失 FDT 表分支和 UEFI memory map 查询。尚无 Dali SEC/PEI、LK handoff entry、设备内存映射、GOP 或可启动目标镜像。
 
 ## 参考仓库边界
 

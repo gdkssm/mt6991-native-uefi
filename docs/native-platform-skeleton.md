@@ -11,7 +11,7 @@
 采用原生 EDK2 分层，不依赖其他项目 checkout：
 
 - `Silicon/MediaTek/MT6991Pkg/`（未来目录，目前不存在）：只有在每项寄存器/中断假设均有来源及置信度标签后，才放置 SoC 级定义和库。此处不放板级面板或启动策略。
-- `Platforms/Xiaomi/DaliK80Pkg/`：目前包含 package DSC/DEC、通用 BootProbe 和独立的 host-only EntryProbe。板卡身份已确定，但目标 SEC/PEI、平台 FDF、启动策略和 ACPI 尚未实现；目录名不表示复用了其他仓库代码。
+- `Platforms/Xiaomi/DaliK80Pkg/`：目前包含 package DSC/DEC、通用 BootProbe 和独立的 host-only EntryProbe。运行设备身份记录为 Dali/MT6991，但目标板 handoff 尚未验证；目标 SEC/PEI、平台 FDF、启动策略和 ACPI 尚未实现；目录名不表示复用了其他仓库代码。
 - `Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/`：用于验证入口、协议及返回行为的最小标准 UEFI application。不得跳转到 OS kernel，也不得访问所有权不明的 MMIO。
 - `tools/`：用于 FDT 结构、build manifest 和 boot-image metadata 的主机验证工具及其主机测试。`EntryProbe/` 是独立主机构建的 AArch64 快照二进制，不是 EDK2 模块或设备 SEC 入口。主机工具必须操作显式输入文件，且不得改动挂载的证据。
 
