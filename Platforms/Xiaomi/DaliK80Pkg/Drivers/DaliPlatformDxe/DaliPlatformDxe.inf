@@ -22,5 +22,8 @@
 [Guids]
   gFdtTableGuid
 
+[Protocols]
+  gDaliPlatformInfoProtocolGuid
+
 [Depex]
   TRUE

@@ -5,6 +5,9 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiDriverEntryPoint.h>
 #include <Guid/Fdt.h>
+#include <Protocol/DaliPlatformInfo.h>
+
+STATIC DALI_PLATFORM_INFO_PROTOCOL  mDaliPlatformInfo;
 
 EFI_STATUS
 EFIAPI
@@ -43,6 +46,19 @@ DaliPlatformDxeEntryPoint (
   Status = DaliGetPlatformId (Fdt, &PlatformId);
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "DaliPlatformDxe: platform detection failed: %r\n", Status));
+    return Status;
+  }
+
+  mDaliPlatformInfo.Revision   = DALI_PLATFORM_INFO_PROTOCOL_REVISION;
+  mDaliPlatformInfo.PlatformId = PlatformId;
+  Status = gBS->InstallProtocolInterface (
+                  &ImageHandle,
+                  &gDaliPlatformInfoProtocolGuid,
+                  EFI_NATIVE_INTERFACE,
+                  &mDaliPlatformInfo
+                  );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "DaliPlatformDxe: protocol install failed: %r\n", Status));
     return Status;
   }
 
