@@ -3,3 +3,6 @@
   PACKAGE_NAME                   = DaliK80Pkg
   PACKAGE_GUID                   = C0C3D2A8-E291-4CB9-9232-8050DCB7E345
   PACKAGE_VERSION                = 0.1
+
+[LibraryClasses]
+  DaliPlatformLib|Include/Library/DaliPlatformLib.h

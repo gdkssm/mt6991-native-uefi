@@ -9,6 +9,8 @@
   SKUID_IDENTIFIER               = DEFAULT
 
 [LibraryClasses.common]
+  DaliPlatformLib|Platforms/Xiaomi/DaliK80Pkg/Library/DaliPlatformLib/DaliPlatformLib.inf
+  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
   BaseMemoryLib|MdePkg/Library/BaseMemoryLib/BaseMemoryLib.inf
   FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
   !include MdePkg/MdeLibs.dsc.inc
@@ -25,4 +27,5 @@
   UefiLib|MdePkg/Library/UefiLib/UefiLib.inf
 
 [Components]
+  Platforms/Xiaomi/DaliK80Pkg/Drivers/DaliPlatformDxe/DaliPlatformDxe.inf
   Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf

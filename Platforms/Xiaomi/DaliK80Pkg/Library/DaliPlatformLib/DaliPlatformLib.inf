@@ -1,0 +1,22 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = DaliPlatformLib
+  FILE_GUID                      = 87F04F75-E883-4BB5-9E3B-D8DC99897377
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 0.1
+  LIBRARY_CLASS                  = DaliPlatformLib
+
+[Sources]
+  DaliPlatformLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dec
+
+[LibraryClasses]
+  DebugLib
+  FdtLib
+  HobLib
+
+[Guids]
+  gFdtHobGuid

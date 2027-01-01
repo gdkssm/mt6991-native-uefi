@@ -1,0 +1,19 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = DaliPlatformDxe
+  FILE_GUID                      = 3B599F7D-6CF5-474A-8CCB-4D840A1B3288
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 0.1
+  ENTRY_POINT                    = DaliPlatformDxeEntryPoint
+
+[Sources]
+  DaliPlatformDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dec
+
+[LibraryClasses]
+  DebugLib
+  DaliPlatformLib
+  UefiDriverEntryPoint
