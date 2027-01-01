@@ -1,4 +1,5 @@
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -50,7 +51,11 @@ class EntryProbeBuildTests(unittest.TestCase):
         self.assertIn("LOAD", program_headers)
         self.assertEqual(program_headers.count("LOAD"), 2)
         self.assertNotIn("R_AARCH64_ADR_PREL_PG_HI21", relocations)
-        normalized_disassembly = disassembly.replace("#0x", "#")
+        normalized_disassembly = re.sub(
+            r"#0x([0-9a-f]+)",
+            lambda match: f"#{int(match.group(1), 16)}",
+            disassembly,
+        )
         self.assertIn("stp\tx0, x1, [x9, #8]", normalized_disassembly)
         self.assertIn("stp\tx2, x3, [x9, #24]", normalized_disassembly)
         self.assertNotRegex(disassembly, r"\b(?:bl|blr)\s")
