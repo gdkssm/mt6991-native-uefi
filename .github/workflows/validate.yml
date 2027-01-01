@@ -28,9 +28,9 @@ jobs:
         run: |
           clang --target=aarch64-none-elf -c Platforms/Xiaomi/DaliK80Pkg/EntryProbe/EntryProbe.S -o /tmp/entryprobe.o
           ld.lld -T Platforms/Xiaomi/DaliK80Pkg/EntryProbe/entryprobe.ld -o /tmp/entryprobe.elf /tmp/entryprobe.o
-          objcopy -O binary /tmp/entryprobe.elf /tmp/entryprobe.bin
+          llvm-objcopy -O binary /tmp/entryprobe.elf /tmp/entryprobe.bin
           readelf -h -s /tmp/entryprobe.elf
-          objdump -d /tmp/entryprobe.elf
+          llvm-objdump -d /tmp/entryprobe.elf
           test "$(wc -c < /tmp/entryprobe.bin)" -eq 128
       - name: Upload host-only entry probe artifacts
         uses: actions/upload-artifact@v4
