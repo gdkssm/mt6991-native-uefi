@@ -44,25 +44,15 @@ jobs:
       - name: Build BaseTools
         working-directory: edk2
         run: make -C BaseTools
-      - name: Stage BootProbe into EDK2 workspace
+      - name: Stage native package into EDK2 workspace
         run: |
-          mkdir -p edk2/NativeBootProbe
-          cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.c edk2/NativeBootProbe/
-          cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf edk2/NativeBootProbe/
-          cp edk2/ArmVirtPkg/ArmVirtQemu.dsc edk2/NativeBootProbe/BootProbeBuild.dsc
-          python - <<'PY'
-          from pathlib import Path
-          path = Path('edk2/NativeBootProbe/BootProbeBuild.dsc')
-          text = path.read_text()
-          text = text.replace('[Components.AARCH64]', '[Components.AARCH64]\n  NativeBootProbe/BootProbe.inf', 1)
-          path.write_text(text)
-          PY
-      - name: Build upstream AArch64 reference platform and BootProbe
+          cp -a native-src/Platforms edk2/Platforms
+      - name: Build ArmVirt reference platform and native package
         working-directory: edk2
         run: |
           . ./edksetup.sh
           build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
-          build -a AARCH64 -t GCC -p NativeBootProbe/BootProbeBuild.dsc -n 2
+          build -a AARCH64 -t GCC -p Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dsc -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
       - name: Verify BootProbe PE/COFF artifact
@@ -70,7 +60,7 @@ jobs:
           python - <<'PY'
           import pathlib
           import struct
-          image = pathlib.Path('edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi').read_bytes()
+          image = pathlib.Path('edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi').read_bytes()
           assert image[:2] == b'MZ', 'missing DOS header'
           pe_offset = struct.unpack_from('<I', image, 0x3c)[0]
           assert image[pe_offset:pe_offset + 4] == b'PE\x00\x00', 'missing PE signature'
@@ -88,7 +78,7 @@ jobs:
       - name: Run BootProbe under QEMU UEFI
         run: |
           mkdir -p /tmp/esp/EFI/BOOT
-          cp edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi /tmp/esp/EFI/BOOT/BOOTAA64.EFI
+          cp edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi /tmp/esp/EFI/BOOT/BOOTAA64.EFI
           truncate -s 64M /tmp/bootprobe-esp.img
           mkfs.vfat /tmp/bootprobe-esp.img
           mcopy -i /tmp/bootprobe-esp.img -s /tmp/esp/* ::/
@@ -105,7 +95,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bootprobe-aarch64-efi-application
-          path: edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi
+          path: edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi
           if-no-files-found: error
           retention-days: 7
       - name: Upload reference firmware artifact
