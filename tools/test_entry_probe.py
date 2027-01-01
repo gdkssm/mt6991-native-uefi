@@ -15,7 +15,7 @@ class EntryProbeBuildTests(unittest.TestCase):
     def test_source_builds_position_independent_snapshot_binary(self):
         clang = shutil.which("clang")
         lld = shutil.which("ld.lld")
-        objcopy = shutil.which("objcopy")
+        objcopy = shutil.which("llvm-objcopy") or shutil.which("objcopy")
         readelf = shutil.which("readelf")
         objdump = shutil.which("objdump")
         if not all((clang, lld, objcopy, readelf, objdump)):

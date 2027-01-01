@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Install entry probe host toolchain
-        run: sudo apt-get update && sudo apt-get install -y clang lld binutils
+        run: sudo apt-get update && sudo apt-get install -y clang lld llvm binutils
       - name: Check Python syntax
         run: python -m py_compile tools/audit_fdt.py tools/fdt_header.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py tools/audit_boot_image.py tools/test_audit_boot_image.py tools/test_entry_probe.py
       - name: Test FDT header validation
