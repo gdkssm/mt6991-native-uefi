@@ -41,12 +41,17 @@ jobs:
       - name: Build BaseTools
         working-directory: edk2
         run: make -C BaseTools
+      - name: Stage BootProbe into EDK2 workspace
+        run: |
+          mkdir -p edk2/NativeBootProbe
+          cp Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.c edk2/NativeBootProbe/
+          cp Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf edk2/NativeBootProbe/
       - name: Build upstream AArch64 reference platform and BootProbe
         working-directory: edk2
         run: |
           . ./edksetup.sh
           build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
-          build -a AARCH64 -t GCC -p MdeModulePkg/MdeModulePkg.dsc -m "$GITHUB_WORKSPACE/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf" -n 2
+          build -a AARCH64 -t GCC -p MdeModulePkg/MdeModulePkg.dsc -m NativeBootProbe/BootProbe.inf -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
       - name: Verify BootProbe PE/COFF artifact
