@@ -97,9 +97,9 @@ jobs:
           qemu_status=$?
           set -e
           cat /tmp/qemu.log
-          rg -q 'BOOTPROBE:START' /tmp/qemu.log
-          rg -q 'BOOTPROBE:MEMMAP:OK' /tmp/qemu.log
-          rg -q 'BOOTPROBE:RETURN:SUCCESS' /tmp/qemu.log
+          grep -q 'BOOTPROBE:START' /tmp/qemu.log
+          grep -q 'BOOTPROBE:MEMMAP:OK' /tmp/qemu.log
+          grep -q 'BOOTPROBE:RETURN:SUCCESS' /tmp/qemu.log
           test "$qemu_status" -eq 0 -o "$qemu_status" -eq 124
       - name: Upload BootProbe artifact
         uses: actions/upload-artifact@v4
