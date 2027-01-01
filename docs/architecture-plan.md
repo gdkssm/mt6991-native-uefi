@@ -8,7 +8,7 @@
 
 ## 当前仓库状态
 
-当前仓库包含架构审计、硬件契约、证据清单和 FDT host-side 审计工具；尚无 MT6991 firmware source、UEFI application、payload 或可生成目标固件的构建系统。CI 额外构建固定版本的上游 EDK2 ArmVirt/QEMU 参考平台，仅用于验证通用 AArch64 构建工具链，不代表 MT6991 实现或设备启动。
+当前仓库已有正式 `DaliK80Pkg` DEC/DSC、BootProbe EFI application、FDT header host validator 和可复现 build manifest。固定 EDK2 CI 成功构建应用，并在独立 ArmVirt/QEMU 固件下验证应用入口、FDT configuration table 缺失分支和 UEFI memory map 查询。尚无 MT6991 SEC/PEI/DXE 平台固件、LK handoff entry、设备内存映射、GOP 或可启动目标镜像；QEMU 结果不代表设备适配或启动。
 
 ## 与 Mu-MediaTek 的关系
 
@@ -41,7 +41,7 @@
 
 ## 第一项可执行工作与风险
 
-第一项是阶段 A 的只读审计，不直接改启动代码。重点核对：
+阶段 A 的仓库与安全审计、通用 BootProbe 闭环已完成。下一项是 native 项目的设备适配准入审查，而不是默认选择旧镜像：从本项目目标固件候选中确认源码 revision、镜像身份、LK 入口约定及匹配的原始 FDT/启动记录。若候选或记录尚未进入本项目证据集，应先补齐这些输入或明确标注阻塞；证据绑定前不添加板级地址、寄存器初始化或目标内存 map。重点核对：
 
 - `MT6991Pkg.dsc.inc` 的 GIC/timer/core 参数来源；
 - `PlatformLib` / `MemoryMapLib` 与 LK FDT/启动内存区的吻合；

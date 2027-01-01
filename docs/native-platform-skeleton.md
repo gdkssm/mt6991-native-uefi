@@ -46,13 +46,15 @@ A target build must pin the EDK2 revision and record compiler/tool versions, DSC
 
 Host tests currently cover malformed FDT headers, truncated blobs, invalid block offsets, and deterministic manifest content. The build must fail closed on missing platform inputs. Additional FDT structure and reserved-range tests remain required before implementing target memory-map construction. The ArmVirt reference artifact is not a substitute for target firmware checks.
 
-## Unresolved inputs before implementation
+## Device-candidate admission gate
 
-- Exact LK-to-UEFI entry ABI and the provenance of x0/FDT for the intended firmware candidate.
-- EDK2 baseline and license-compatible source inputs to vendor or pin in this repository.
-- Valid DRAM and reserved-memory intervals at the handoff point, including firmware allocations.
-- Console availability and whether it is protocol-backed or inherited hardware state.
-- Boot manager ownership and how the EFI application is packaged and located.
-- Security-chain, image-authentication, and recovery constraints for any later device test.
+Before adding an MT6991 SEC/PEI entry, target memory map, or flashable image, place this candidate record in the native repository evidence set:
 
-Until these are resolved, this contract is suitable for review and host-only test design, not for emitting a flashable image.
+- Candidate name, exact source revision/dirty state, output filename, byte size, and SHA-256.
+- Image/container format and how LK selects, authenticates, decompresses, and enters the payload.
+- Candidate-specific LK log or source-backed contract for AArch64 entry state, argument registers, exception level, cache/MMU state, and stack ownership.
+- Raw FDT provenance proving it is the blob supplied at that candidate's entry; retain bytes, totalsize, hash, and capture method.
+- DRAM and reserved intervals at handoff, with firmware/image allocations accounted for.
+- Recovery path and authorization boundary for any later device test; no write/reboot is implied by satisfying this documentation gate.
+
+The current evidence set contains generic ArmVirt/QEMU validation and historical candidate-unbound FDTs, but no complete record above. Do not select an unrelated historical image to fill that gap. Until a native candidate and its handoff inputs are identified, this package remains a generic UEFI application test harness, not a flashable MT6991 firmware.

@@ -35,13 +35,13 @@ MT6991 `PlatformLib.c` 在 FDT watchdog 节点与地址契约通过检查后停�
 
 ### 还未验收的部分
 
-1. 本仓库目前只有架构、证据文档和 FDT 审计工具，没有 UEFI firmware source 或 EFI application；因此尚不能声称已构建固件、启动 EFI app 或验证返回路径。
-2. GIC/timer、内存、显示等值需形成来源/置信度表：官方 BSP、原厂 DT/FDT、实机只读捕获、未来本仓库实现、待验证假设分别标记。MT68xx 值只能作为软件结构参考。
-3. UFS、USB、PMIC 等尚非未来最小启动闭环的前置条件；本阶段不应把它们设为默认启动依赖。
+1. 通用 EDK2 package 和 BootProbe EFI application 已在 ArmVirt/QEMU 构建运行；这不是 MT6991 固件，也不验证设备入口、LK handoff 或目标内存图。
+2. GIC/timer、内存、显示等历史值仍需绑定到精确固件候选并形成来源/置信度表；不得由未绑定 FDT 升格为平台常量。
+3. UFS、USB、PMIC 等不是第一阶段启动闭环的前置条件；复用 LK 初始化状态时不应为完整性而默认引入这些驱动。
 
 ## 建议的下一步
 
-在本仓库中先定义最小原生启动闭环及其接口：可复现构建输入、EFI application 的启动/返回标记、设备树和 memory map 验收，以及不写设备的 host-side CI。只有架构与实现来源明确后，才新增 firmware source。旧 UEFI-Dali 可作为可选参考，但其代码、UniXNU、payload 和构建链均不得成为依赖。
+通用 package、BootProbe 和 ArmVirt/QEMU CI 已形成非设备启动闭环。下一阶段只能从 native 项目自身的目标候选建立设备契约：记录准确的源码 revision、镜像格式/身份、LK 到 UEFI 入口寄存器与调用约定、原始 FDT 来源，以及镜像认证/恢复限制。当前证据集未包含绑定到 native 目标候选的完整记录，故目标平台实现仍阻塞；不能用通用 QEMU 成功或历史硬件数值替代。旧工程材料不进入源码、构建或验收依赖。
 
 设备验证仍须单独授权；涉及刷写时必须先备份并执行写后回读校验。
 
