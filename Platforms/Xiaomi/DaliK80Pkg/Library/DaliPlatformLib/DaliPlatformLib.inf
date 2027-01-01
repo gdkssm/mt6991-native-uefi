@@ -14,5 +14,6 @@
   Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dec
 
 [LibraryClasses]
+  BaseLib
   DebugLib
   FdtLib
