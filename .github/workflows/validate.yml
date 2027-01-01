@@ -49,12 +49,13 @@ jobs:
           mkdir -p edk2/NativeBootProbe
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.c edk2/NativeBootProbe/
           cp native-src/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf edk2/NativeBootProbe/
+          printf '!include ArmVirtPkg/ArmVirtQemu.dsc\\n\\n[Components.AARCH64]\\n  NativeBootProbe/BootProbe.inf\\n' > edk2/NativeBootProbe/BootProbeBuild.dsc
       - name: Build upstream AArch64 reference platform and BootProbe
         working-directory: edk2
         run: |
           . ./edksetup.sh
           build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
-          build -a AARCH64 -t GCC -p MdeModulePkg/MdeModulePkg.dsc -m NativeBootProbe/BootProbe.inf -n 2
+          build -a AARCH64 -t GCC -p NativeBootProbe/BootProbeBuild.dsc -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
       - name: Verify BootProbe PE/COFF artifact
