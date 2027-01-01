@@ -14,12 +14,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Install entry probe host toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang lld binutils
       - name: Check Python syntax
-        run: python -m py_compile tools/audit_fdt.py tools/fdt_header.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py
+        run: python -m py_compile tools/audit_fdt.py tools/fdt_header.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py tools/audit_boot_image.py tools/test_audit_boot_image.py tools/test_entry_probe.py
       - name: Test FDT header validation
         run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Check FDT audit CLI
         run: python tools/audit_fdt.py --help
+      - name: Check boot image audit CLI
+        run: python tools/audit_boot_image.py --help
+      - name: Build standalone host-only AArch64 entry probe
+        run: |
+          clang --target=aarch64-none-elf -c Platforms/Xiaomi/DaliK80Pkg/EntryProbe/EntryProbe.S -o /tmp/entryprobe.o
+          ld.lld -T Platforms/Xiaomi/DaliK80Pkg/EntryProbe/entryprobe.ld -o /tmp/entryprobe.elf /tmp/entryprobe.o
+          objcopy -O binary /tmp/entryprobe.elf /tmp/entryprobe.bin
+          readelf -h -s /tmp/entryprobe.elf
+          objdump -d /tmp/entryprobe.elf
+          test "$(wc -c < /tmp/entryprobe.bin)" -eq 128
+      - name: Upload host-only entry probe artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dali-entry-probe-host-only
+          path: |
+            /tmp/entryprobe.elf
+            /tmp/entryprobe.bin
+          if-no-files-found: error
       - name: Check patch whitespace
         run: git diff --check
 
