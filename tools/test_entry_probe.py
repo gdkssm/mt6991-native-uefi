@@ -17,7 +17,7 @@ class EntryProbeBuildTests(unittest.TestCase):
         lld = shutil.which("ld.lld")
         objcopy = shutil.which("llvm-objcopy") or shutil.which("objcopy")
         readelf = shutil.which("readelf")
-        objdump = shutil.which("objdump")
+        objdump = shutil.which("llvm-objdump") or shutil.which("objdump")
         if not all((clang, lld, objcopy, readelf, objdump)):
             self.skipTest("AArch64 probe toolchain is unavailable")
 
