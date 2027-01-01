@@ -18,8 +18,15 @@ DaliPlatformDxeEntryPoint (
   UINTN                   Index;
   UINT32                  PlatformId;
 
-  Fdt        = NULL;
+  if (SystemTable == NULL) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Fdt         = NULL;
   ConfigTable = SystemTable->ConfigurationTable;
+  if ((SystemTable->NumberOfTableEntries != 0) && (ConfigTable == NULL)) {
+    return EFI_COMPROMISED_DATA;
+  }
   for (Index = 0; Index < SystemTable->NumberOfTableEntries; Index++) {
     if (CompareGuid (&ConfigTable[Index].VendorGuid, &gFdtTableGuid)) {
       Fdt = ConfigTable[Index].VendorTable;
