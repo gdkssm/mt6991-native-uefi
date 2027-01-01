@@ -24,7 +24,7 @@ DaliGetPlatformId (
 
   Root = 0;
 
-  if (FdtNodeCheckCompatible (Fdt, Root, "mediatek,MT6991") == 0) {
+  if (FdtNodeOffsetByCompatible (Fdt, 0, "mediatek,MT6991") == Root) {
     *PlatformId = DALI_PLATFORM_ID_MT6991;
     return EFI_SUCCESS;
   }
