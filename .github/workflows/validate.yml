@@ -80,7 +80,7 @@ jobs:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
         run: |
           cc_version="$(aarch64-linux-gnu-gcc -dumpfullversion -dumpversion)"
-          python tools/build_manifest.py \
+          python native-src/tools/build_manifest.py \
             --image edk2/Build/DaliK80Pkg/DEBUG_GCC/AARCH64/BootProbe.efi \
             --output edk2/Build/DaliK80Pkg/BootProbe.build.json \
             --source-revision "$(git -C native-src rev-parse HEAD)" \
