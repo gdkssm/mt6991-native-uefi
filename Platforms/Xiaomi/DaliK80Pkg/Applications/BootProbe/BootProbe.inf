@@ -1,0 +1,19 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = BootProbe
+  FILE_GUID                      = 71419A44-1C3D-4B89-8C53-2A5714239D10
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = UefiMain
+
+[Sources]
+  BootProbe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib
+  MemoryAllocationLib

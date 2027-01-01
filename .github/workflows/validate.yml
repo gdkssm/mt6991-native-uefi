@@ -41,13 +41,41 @@ jobs:
       - name: Build BaseTools
         working-directory: edk2
         run: make -C BaseTools
-      - name: Build upstream AArch64 reference platform
+      - name: Build upstream AArch64 reference platform and BootProbe
         working-directory: edk2
         run: |
           . ./edksetup.sh
           build -a AARCH64 -t GCC -p ArmVirtPkg/ArmVirtQemu.dsc -n 2
+          build -a AARCH64 -t GCC -p MdeModulePkg/MdeModulePkg.dsc -m "$GITHUB_WORKSPACE/Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/BootProbe.inf" -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
+      - name: Verify BootProbe PE/COFF artifact
+        run: |
+          python - <<'PY'
+          import pathlib
+          import struct
+          image = pathlib.Path('edk2/Build/MdeModule/DEBUG_GCC/AARCH64/BootProbe.efi').read_bytes()
+          assert image[:2] == b'MZ', 'missing DOS header'
+          pe_offset = struct.unpack_from('<I', image, 0x3c)[0]
+          assert image[pe_offset:pe_offset + 4] == b'PE\\0\\0', 'missing PE signature'
+          machine, = struct.unpack_from('<H', image, pe_offset + 4)
+          optional_size, = struct.unpack_from('<H', image, pe_offset + 20)
+          optional = pe_offset + 24
+          magic, = struct.unpack_from('<H', image, optional)
+          subsystem, = struct.unpack_from('<H', image, optional + 68)
+          assert machine == 0xaa64, f'unexpected machine 0x{machine:04x}'
+          assert magic == 0x20b, f'unexpected optional header 0x{magic:04x}'
+          assert subsystem == 10, f'unexpected PE subsystem {subsystem}'
+          assert optional_size >= 70, 'truncated optional header'
+          print(f'BootProbe PE32+ ARM64 EFI application: {len(image)} bytes')
+          PY
+      - name: Upload BootProbe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootprobe-aarch64-efi-application
+          path: edk2/Build/MdeModule/DEBUG_GCC/AARCH64/BootProbe.efi
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload reference firmware artifact
         uses: actions/upload-artifact@v4
         with:
