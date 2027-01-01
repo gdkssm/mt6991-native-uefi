@@ -45,6 +45,6 @@ DaliPlatformDxeEntryPoint (
     return Status;
   }
 
-  DEBUG ((DEBUG_INFO, "DaliPlatformDxe: Xiaomi Dali platform identified (id=%u)\n", PlatformId));
+  DEBUG ((DEBUG_INFO, "DaliPlatformDxe: MT6991 SoC identified (id=%u)\n", PlatformId));
   return EFI_SUCCESS;
 }

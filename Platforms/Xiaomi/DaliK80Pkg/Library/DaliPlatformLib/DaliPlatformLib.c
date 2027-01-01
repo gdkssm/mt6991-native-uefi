@@ -24,15 +24,8 @@ DaliGetPlatformId (
 
   Root = 0;
 
-  if (FdtNodeCheckCompatible (Fdt, Root, "xiaomi,dali") == 0) {
-    if ((FdtNodeCheckCompatible (Fdt, Root, "mediatek,mt6991") != 0) &&
-        (FdtNodeCheckCompatible (Fdt, Root, "mediatek,MT6991") != 0))
-    {
-      DEBUG ((DEBUG_ERROR, "DaliPlatformLib: Dali FDT lacks MT6991 compatible\n"));
-      return EFI_UNSUPPORTED;
-    }
-
-    *PlatformId = DALI_PLATFORM_ID_DALI;
+  if (FdtNodeCheckCompatible (Fdt, Root, "mediatek,MT6991") == 0) {
+    *PlatformId = DALI_PLATFORM_ID_MT6991;
     return EFI_SUCCESS;
   }
 

@@ -15,7 +15,7 @@
 - `Platforms/Xiaomi/DaliK80Pkg/Applications/BootProbe/`：用于验证入口、协议及返回行为的最小标准 UEFI application。不得跳转到 OS kernel，也不得访问所有权不明的 MMIO。
 - `tools/`：用于 FDT 结构、build manifest 和 boot-image metadata 的主机验证工具及其主机测试。`EntryProbe/` 是独立主机构建的 AArch64 快照二进制，不是 EDK2 模块或设备 SEC 入口。主机工具必须操作显式输入文件，且不得改动挂载的证据。
 
-本仓库现在有 package DEC/DSC，并在 CI 中针对固定版本的上游 EDK2 构建 BootProbe。CI 校验 ARM64 EFI image，在独立的 ArmVirt/QEMU 参考固件下运行它，并上传带确定性 JSON build manifest 的 application。这仅验证 package 和 application 工作流，不会构建或启动 MT6991 固件。另有一个通过标准 `FDT_TABLE_GUID` configuration table 读取设备树的 DXE 驱动：它要求根节点同时匹配 `xiaomi,dali` 和 `mediatek,mt6991`（兼容历史大写拼写 `mediatek,MT6991`），用于识别板型与 SoC 组合。当前证据只来自 Linux 运行时 FDT，未证明 LK 到原生 UEFI 的 handoff 会提供该 configuration table；目标平台入口与运行验证仍未实现。
+本仓库现在有 package DEC/DSC，并在 CI 中针对固定版本的上游 EDK2 构建 BootProbe。CI 校验 ARM64 EFI image，在独立的 ArmVirt/QEMU 参考固件下运行它，并上传带确定性 JSON build manifest 的 application。这仅验证 package 和 application 工作流，不会构建或启动 MT6991 固件。另有一个通过标准 `FDT_TABLE_GUID` configuration table 读取设备树的 DXE 驱动：它按运行时 FDT 审计到的根节点 compatible `mediatek,MT6991` 识别 SoC。该证据不证明 Dali 板级 handoff，也未证明 LK 到原生 UEFI 会提供该 configuration table；目标平台入口与运行验证仍未实现。
 
 另有 `Platforms/Xiaomi/DaliK80Pkg/LKEntryProbe/`，它生成带 ARM64 Linux `Image` 头的寄存器快照 payload，供后续验证 LK 常见的 kernel-image 容器路径。该 payload 不是 UEFI，也未实现 Dali SEC/PEI、平台驱动、FDF 或启动策略。QEMU `virt` 仅证明该 payload 可在模拟器被装载执行，不证明 Dali LK 会接受/认证它，更不证明 Dali 入口寄存器契约。CI 产物名明确标为 `not-for-device`，不得刷入设备。
 
