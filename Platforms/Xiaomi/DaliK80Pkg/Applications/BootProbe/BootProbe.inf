@@ -17,6 +17,7 @@
   gFdtTableGuid
 
 [LibraryClasses]
+  BaseMemoryLib
   FdtLib
   UefiApplicationEntryPoint
   UefiLib

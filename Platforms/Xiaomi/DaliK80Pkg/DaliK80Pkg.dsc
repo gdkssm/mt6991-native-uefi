@@ -9,6 +9,7 @@
   SKUID_IDENTIFIER               = DEFAULT
 
 [LibraryClasses.common]
+  BaseMemoryLib|MdePkg/Library/BaseMemoryLib/BaseMemoryLib.inf
   FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
   !include MdePkg/MdeLibs.dsc.inc
   UefiRuntimeServicesTableLib|MdePkg/Library/UefiRuntimeServicesTableLib/UefiRuntimeServicesTableLib.inf
