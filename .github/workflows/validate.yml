@@ -37,7 +37,7 @@ jobs:
       - name: Install EDK2 build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential gcc-aarch64-linux-gnu uuid-dev iasl nasm python3 python3-pip
+          sudo apt-get install -y build-essential gcc-aarch64-linux-gnu uuid-dev iasl nasm python3 python3-pip qemu-system-arm dosfstools mtools
       - name: Initialize required upstream submodules
         working-directory: edk2
         run: git submodule update --init
@@ -65,6 +65,13 @@ jobs:
           build -a AARCH64 -t GCC -p NativeBootProbe/BootProbeBuild.dsc -n 2
         env:
           GCC_AARCH64_PREFIX: aarch64-linux-gnu-
+      - name: Build UEFI Shell for execution test
+        working-directory: edk2
+        run: |
+          . ./edksetup.sh
+          build -a AARCH64 -t GCC -p ShellPkg/ShellPkg.dsc -n 2
+        env:
+          GCC_AARCH64_PREFIX: aarch64-linux-gnu-
       - name: Verify BootProbe PE/COFF artifact
         run: |
           python - <<'PY'
@@ -85,6 +92,25 @@ jobs:
           assert optional_size >= 70, 'truncated optional header'
           print(f'BootProbe PE32+ ARM64 EFI application: {len(image)} bytes')
           PY
+      - name: Run BootProbe under QEMU UEFI
+        run: |
+          mkdir -p /tmp/esp/EFI/BOOT
+          cp edk2/Build/Shell/DEBUG_GCC/AARCH64/Shell.efi /tmp/esp/EFI/BOOT/BOOTAA64.EFI
+          cp edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/AARCH64/BootProbe.efi /tmp/esp/BOOTPROBE.EFI
+          printf 'BOOTPROBE.EFI\r\n' > /tmp/esp/startup.nsh
+          truncate -s 64M /tmp/bootprobe-esp.img
+          mkfs.vfat /tmp/bootprobe-esp.img
+          mcopy -i /tmp/bootprobe-esp.img -s /tmp/esp/* ::/
+          cp edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/FV/QEMU_VARS.fd /tmp/QEMU_VARS.fd
+          set +e
+          timeout 45s qemu-system-aarch64 -machine virt,virtualization=on -cpu cortex-a57 -m 512M -nographic -monitor none -serial stdio -drive if=pflash,format=raw,readonly=on,file=edk2/Build/ArmVirtQemu-AArch64/DEBUG_GCC/FV/QEMU_EFI.fd -drive if=pflash,format=raw,file=/tmp/QEMU_VARS.fd -drive format=raw,file=/tmp/bootprobe-esp.img > /tmp/qemu.log 2>&1
+          qemu_status=$?
+          set -e
+          cat /tmp/qemu.log
+          rg -q 'BOOTPROBE:START' /tmp/qemu.log
+          rg -q 'BOOTPROBE:MEMMAP:OK' /tmp/qemu.log
+          rg -q 'BOOTPROBE:RETURN:SUCCESS' /tmp/qemu.log
+          test "$qemu_status" -eq 124
       - name: Upload BootProbe artifact
         uses: actions/upload-artifact@v4
         with:
