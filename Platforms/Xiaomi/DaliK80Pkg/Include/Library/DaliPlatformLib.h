@@ -9,7 +9,8 @@
 EFI_STATUS
 EFIAPI
 DaliGetPlatformId (
-  OUT UINT32  *PlatformId
+  IN  CONST VOID  *Fdt,
+  OUT UINT32      *PlatformId
   );
 
 #endif

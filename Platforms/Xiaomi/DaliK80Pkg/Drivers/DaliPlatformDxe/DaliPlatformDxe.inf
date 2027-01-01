@@ -16,4 +16,8 @@
 [LibraryClasses]
   DebugLib
   DaliPlatformLib
+  UefiBootServicesTableLib
   UefiDriverEntryPoint
+
+[Guids]
+  gFdtTableGuid

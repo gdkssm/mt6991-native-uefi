@@ -16,7 +16,3 @@
 [LibraryClasses]
   DebugLib
   FdtLib
-  HobLib
-
-[Guids]
-  gFdtHobGuid
