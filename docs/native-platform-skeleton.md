@@ -33,7 +33,7 @@ Initial implementation should avoid a custom PE loader and avoid adding hardware
 The boot probe is a normal EFI application using standard UEFI protocols. It should:
 
 - print a deterministic start marker through an already available console protocol;
-- locate the FDT through the standard `EFI_DTB_TABLE_GUID` configuration-table entry when present, validate it, and report its header and hash without modifying it;
+- locate the FDT through EDK2's standard `FDT_TABLE_GUID` configuration-table entry when present, validate it read-only with `FdtCheckHeader()`, and report header size/version without modifying it;
 - enumerate memory descriptors using `GetMemoryMap()` and report descriptor type/count and map key, without claiming they match Linux's usable map;
 - exercise a bounded event/timer wait only when the standard timer services are available, then print a completion marker;
 - return a defined EFI status to the boot manager. The boot manager must log the returned status and continue only according to an explicit policy; no implicit reset or watchdog action.

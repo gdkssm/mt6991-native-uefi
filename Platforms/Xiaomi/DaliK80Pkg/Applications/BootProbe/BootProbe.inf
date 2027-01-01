@@ -13,7 +13,11 @@
   MdePkg/MdePkg.dec
   Platforms/Xiaomi/DaliK80Pkg/DaliK80Pkg.dec
 
+[Guids]
+  gFdtTableGuid
+
 [LibraryClasses]
+  FdtLib
   UefiApplicationEntryPoint
   UefiLib
   UefiBootServicesTableLib

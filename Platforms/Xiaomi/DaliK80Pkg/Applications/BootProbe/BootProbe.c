@@ -1,4 +1,6 @@
 #include <Uefi.h>
+#include <Guid/Fdt.h>
+#include <Library/FdtLib.h>
 #include <Library/UefiLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/MemoryAllocationLib.h>
@@ -11,6 +13,10 @@ UefiMain (
   )
 {
   EFI_STATUS             Status;
+  EFI_CONFIGURATION_TABLE  *ConfigEntry;
+  VOID                     *Fdt;
+  UINTN                    Index;
+  UINTN                    FdtCount;
   EFI_MEMORY_DESCRIPTOR  *MemoryMap;
   UINTN                  MemoryMapSize;
   UINTN                  MapKey;
@@ -19,7 +25,35 @@ UefiMain (
   UINTN                  DescriptorCount;
 
   (VOID)ImageHandle;
-  (VOID)SystemTable;
+  MemoryMap = NULL;
+  Fdt = NULL;
+  FdtCount = 0;
+  ConfigEntry = SystemTable->ConfigurationTable;
+  if ((SystemTable->NumberOfTableEntries != 0) && (ConfigEntry == NULL)) {
+    Print (L"BOOTPROBE:TABLES:INVALID\n");
+    return EFI_COMPROMISED_DATA;
+  }
+
+  for (Index = 0; Index < SystemTable->NumberOfTableEntries; ++Index) {
+    if (CompareGuid (&ConfigEntry[Index].VendorGuid, &gFdtTableGuid)) {
+      Fdt = ConfigEntry[Index].VendorTable;
+      ++FdtCount;
+    }
+  }
+
+  if (FdtCount == 0) {
+    Print (L"BOOTPROBE:FDT:ABSENT\n");
+  } else if ((FdtCount != 1) || (Fdt == NULL) || (FdtCheckHeader (Fdt) != 0)) {
+    Print (L"BOOTPROBE:FDT:INVALID count=%lu\n", (UINT64)FdtCount);
+    return EFI_COMPROMISED_DATA;
+  } else {
+    Print (
+      L"BOOTPROBE:FDT:OK total=%u version=%u\n",
+      FdtTotalSize (Fdt),
+      FdtVersion (Fdt)
+      );
+  }
+
   MemoryMap = NULL;
   MemoryMapSize = 0;
   MapKey = 0;

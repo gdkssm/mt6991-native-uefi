@@ -1,7 +1,7 @@
 import struct
 import unittest
 
-from audit_fdt import HEADER_SIZE, MAGIC, validate_header
+from fdt_header import HEADER_SIZE, MAGIC, validate_header
 
 
 class ValidateHeaderTests(unittest.TestCase):
@@ -63,6 +63,10 @@ class ValidateHeaderTests(unittest.TestCase):
             struct.pack_into(">QQ", blob, offset, 0x1000, 0x1000)
         errors = validate_header(bytes(blob))
         self.assertIn("reserve map has no complete terminator within totalsize", errors)
+
+    def test_rejects_unsupported_version_pair(self):
+        errors = validate_header(self.make_blob(version=15, last=16))
+        self.assertTrue(any("unsupported version pair" in error for error in errors))
 
 
 if __name__ == "__main__":

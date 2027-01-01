@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check Python syntax
-        run: python -m py_compile tools/audit_fdt.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py
+        run: python -m py_compile tools/audit_fdt.py tools/fdt_header.py tools/test_audit_fdt.py tools/build_manifest.py tools/test_build_manifest.py
       - name: Test FDT header validation
         run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Check FDT audit CLI
@@ -102,6 +102,7 @@ jobs:
           set -e
           cat /tmp/qemu.log
           grep -q 'BOOTPROBE:START' /tmp/qemu.log
+          grep -Eq 'BOOTPROBE:FDT:(ABSENT|OK)' /tmp/qemu.log
           grep -q 'BOOTPROBE:MEMMAP:OK' /tmp/qemu.log
           grep -q 'BOOTPROBE:RETURN:SUCCESS' /tmp/qemu.log
           test "$qemu_status" -eq 0 -o "$qemu_status" -eq 124
