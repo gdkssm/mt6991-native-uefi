@@ -1,5 +1,6 @@
 #include <Uefi.h>
 #include <Guid/Fdt.h>
+#include <Library/BaseMemoryLib.h>
 #include <Library/FdtLib.h>
 #include <Library/UefiLib.h>
 #include <Library/UefiBootServicesTableLib.h>
